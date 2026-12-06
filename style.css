@@ -1,0 +1,555 @@
+
+/* =========================================================
+   1. ROOT VARIABLES AND THEME SETTINGS
+========================================================= */
+
+:root {
+    box-sizing: border-box;
+
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* Main colours */
+    --ink: #172026;
+    --bg: #ffffff;
+    --soft: #eef3f6;
+    --line: #6b7780;
+
+    /* Brand colours */
+    --brand: #0a4d68;
+    --onbrand: #ffffff;
+
+    /* Status colours */
+    --err: #a3141f;
+    --ok: #0b6b2f;
+
+    /* Warning colours */
+    --warn: #fff1c7;
+    --warnink: #5c3800;
+
+    /* Focus indicator */
+    --focus: #ffbf47;
+
+    color-scheme: light;
+}
+
+
+/* =========================================================
+   2. DARK MODE
+========================================================= */
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --ink: #e8eef1;
+        --bg: #12181c;
+        --soft: #1c262c;
+        --line: #8c99a2;
+
+        --brand: #7cc4e0;
+        --onbrand: #08202b;
+
+        --err: #ff8a92;
+        --ok: #6fdc97;
+
+        --warn: #3a2f10;
+        --warnink: #ffdd8a;
+
+        color-scheme: dark;
+    }
+}
+
+
+/* =========================================================
+   3. GLOBAL RESET AND BASE STYLES
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+    margin: 0;
+
+    font-family: system-ui, "Segoe UI", Arial, sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.55;
+
+    background: var(--bg);
+    color: var(--ink);
+}
+
+
+/* =========================================================
+   4. PAGE CONTAINER
+========================================================= */
+
+.wrap {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+
+/* =========================================================
+   5. LINKS AND FOCUS ACCESSIBILITY
+========================================================= */
+
+a,
+button.link {
+    color: var(--brand);
+    text-decoration: underline;
+
+    background: none;
+    border: 0;
+
+    font: inherit;
+    cursor: pointer;
+
+    padding: 0;
+}
+
+/* Keyboard focus indicator */
+
+:focus-visible {
+    outline: 0.2rem solid var(--ink);
+    outline-offset: 0.15rem;
+    box-shadow: 0 0 0 0.35rem var(--focus);
+}
+
+/* Skip navigation link */
+
+.skip {
+    position: absolute;
+    left: -999px;
+
+    background: var(--focus);
+    color: #000000;
+
+    padding: 0.7rem 1rem;
+}
+
+.skip:focus {
+    left: 0;
+}
+
+
+/* =========================================================
+   6. HEADER AND BRANDING
+========================================================= */
+
+header {
+    background: var(--brand);
+    color: var(--onbrand);
+
+    padding: 0.7rem 0;
+}
+
+header .wrap {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 0.6rem 1.4rem;
+
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Header navigation links */
+
+header button.link {
+    color: var(--onbrand);
+}
+
+/* Application name */
+
+.brand {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+/* Prototype badge */
+
+.badge {
+    font-size: 0.85rem;
+    font-weight: 400;
+
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+
+    padding: 0.05rem 0.5rem;
+    margin-left: 0.5rem;
+}
+
+
+/* =========================================================
+   7. NAVIGATION
+========================================================= */
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 0.4rem 1.2rem;
+}
+
+
+/* =========================================================
+   8. HEADINGS
+========================================================= */
+
+h1 {
+    font-size: 1.9rem;
+    line-height: 1.25;
+
+    margin: 1.4rem 0 0.7rem;
+}
+
+h2 {
+    font-size: 1.35rem;
+    margin: 1.4rem 0 0.5rem;
+}
+
+
+/* =========================================================
+   9. PANELS AND CONTENT SECTIONS
+========================================================= */
+
+.panel {
+    background: var(--soft);
+
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+
+    padding: 0.4rem 1rem 1rem;
+    margin: 1rem 0;
+}
+
+/* Warning panel */
+
+.warn {
+    border-left: 0.5rem solid #b45f06;
+}
+
+
+/* =========================================================
+   10. FORMS AND INPUT FIELDS
+========================================================= */
+
+.field {
+    margin: 1.2rem 0;
+}
+
+/* Form labels */
+
+label,
+legend {
+    display: block;
+
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+}
+
+/* Fieldsets */
+
+fieldset {
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+
+    margin: 1rem 0;
+    padding: 0.4rem 1rem;
+}
+
+/* Help text */
+
+.help {
+    color: var(--ink);
+    opacity: 0.8;
+
+    font-size: 1rem;
+    margin: 0.1rem 0 0.4rem;
+}
+
+/* Text inputs, number inputs, dropdowns and textareas */
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    max-width: 40rem;
+
+    font: inherit;
+
+    padding: 0.5rem;
+
+    border: 0.15rem solid var(--ink);
+    border-radius: 0.25rem;
+
+    background: var(--bg);
+    color: var(--ink);
+}
+
+/* Error field styling */
+
+.bad input,
+.bad select,
+.bad textarea {
+    border-color: var(--err);
+    border-width: 0.22rem;
+}
+
+/* Individual validation messages */
+
+.error {
+    color: var(--err);
+
+    margin: 0.2rem 0;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   11. ERROR SUMMARY
+========================================================= */
+
+.errsum {
+    border: 0.3rem solid var(--err);
+
+    padding: 0.4rem 1rem;
+    margin: 1rem 0;
+}
+
+.errsum h2 {
+    color: var(--err);
+    margin: 0.3rem 0;
+}
+
+
+/* =========================================================
+   12. RADIO BUTTONS
+========================================================= */
+
+label.r {
+    display: flex;
+
+    gap: 0.6rem;
+    align-items: flex-start;
+
+    font-weight: 400;
+    margin: 0.3rem 0;
+}
+
+/* Radio input size */
+
+input[type="radio"] {
+    width: 1.3rem;
+    height: 1.3rem;
+
+    flex: none;
+    margin-top: 0.2rem;
+}
+
+/* Test identity selection */
+
+.who {
+    padding: 0.5rem;
+
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+
+    margin: 0.4rem 0;
+}
+
+
+/* =========================================================
+   13. BUTTONS
+========================================================= */
+
+.btn {
+    font: inherit;
+    font-weight: 700;
+
+    background: var(--brand);
+    color: var(--onbrand);
+
+    border: 0.15rem solid var(--brand);
+    border-radius: 0.3rem;
+
+    padding: 0.55rem 1.1rem;
+    margin: 0.15rem 0.3rem 0.15rem 0;
+
+    cursor: pointer;
+}
+
+/* Secondary button */
+
+.btn.s {
+    background: var(--bg);
+    color: var(--brand);
+}
+
+
+/* =========================================================
+   14. NOTIFICATION MESSAGES
+========================================================= */
+
+.msg {
+    border-left: 0.4rem solid var(--ok);
+
+    background: var(--soft);
+
+    padding: 0.6rem 1rem;
+    margin: 1rem 0;
+}
+
+
+/* =========================================================
+   15. STATUS BADGES
+========================================================= */
+
+.st {
+    display: inline-block;
+
+    font-weight: 700;
+    font-size: 0.95rem;
+
+    padding: 0.05rem 0.55rem;
+
+    border: 0.12rem solid var(--ink);
+    border-radius: 0.3rem;
+}
+
+/* Successful statuses */
+
+.st.good {
+    border-color: var(--ok);
+    color: var(--ok);
+}
+
+/* Negative statuses */
+
+.st.bad {
+    border-color: var(--err);
+    color: var(--err);
+}
+
+/* Priority review status */
+
+.st.pri {
+    background: var(--warn);
+    color: var(--warnink);
+
+    border-color: var(--warnink);
+}
+
+
+/* =========================================================
+   16. DATA DETAILS AND DESCRIPTION LISTS
+========================================================= */
+
+dl {
+    display: grid;
+
+    grid-template-columns: minmax(9rem, 14rem) 1fr;
+
+    gap: 0.4rem 1rem;
+}
+
+dt {
+    font-weight: 700;
+}
+
+dd {
+    margin: 0;
+}
+
+
+/* =========================================================
+   17. TABLES
+========================================================= */
+
+/* Horizontal scrolling for smaller screens */
+
+.tw {
+    overflow-x: auto;
+}
+
+/* General table layout */
+
+table {
+    border-collapse: collapse;
+
+    width: 100%;
+    margin: 1rem 0;
+}
+
+/* Table cells */
+
+th,
+td {
+    border: 1px solid var(--line);
+
+    padding: 0.5rem 0.6rem;
+
+    text-align: left;
+    vertical-align: top;
+}
+
+/* Table headings */
+
+thead th {
+    background: var(--brand);
+    color: var(--onbrand);
+}
+
+
+/* =========================================================
+   18. DASHBOARD SUMMARY CARDS
+========================================================= */
+
+.tot {
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(15rem, 1fr)
+    );
+
+    gap: 1rem;
+}
+
+/* Large dashboard figures */
+
+.big {
+    font-size: 2.4rem;
+    font-weight: 700;
+
+    margin: 0.2rem 0;
+}
+
+/* Small text beside dashboard figures */
+
+.big small {
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   19. RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 40rem) {
+
+    /* Stack description lists on small screens */
+
+    dl {
+        grid-template-columns: 1fr;
+    }
+
+}
