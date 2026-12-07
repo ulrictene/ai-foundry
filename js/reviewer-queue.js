@@ -111,4 +111,3 @@ function renderQueuePage() {
 
     return html;
 }
-
