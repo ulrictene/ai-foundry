@@ -40,6 +40,7 @@ const CRITERIA = [
 ];
 
 const STATUSES = {
+    needs_information: ["More information needed", "The Foundry has asked a question. Open the request and send your response."],
     submitted: ["Submitted", "We have received your request. A Digital Project Manager will review it."],
     in_review: ["In review", "The Foundry is assessing your request."],
     escalated: ["Escalated to Foundry leadership", "Your request needs a decision from Foundry leadership."],
@@ -820,9 +821,9 @@ function renderReviewPage() {
         saveData();
     }
 
-    const canDecide =
-        isManager ||
-        (isLeader && request.status === "escalated");
+    const canDecide = request.status !== "needs_information" && (
+        isManager || (isLeader && request.status === "escalated")
+    );
 
     const canAdvise =
         isManager ||
@@ -847,6 +848,8 @@ function renderReviewPage() {
         </h1>
 
         <p>Status: ${statusHTML(request.status)}</p>
+        ${state.errors?.clarification ? errorSummary() : ""}
+        ${renderClarifications(request, false)}
     `;
 
     if (similar.length) {
@@ -950,7 +953,7 @@ function renderReviewPage() {
     `;
 
     if (canDecide) {
-        html += errorSummary();
+        if (!state.errors?.clarification) html += errorSummary();
 
         CRITERIA.forEach(criterion => {
             const current =
@@ -1471,6 +1474,10 @@ function saveAssessment(id, recordDecision) {
 
     if (!request) return;
 
+    if (request.status === "needs_information") {
+        return; // Await the requester's answer before resuming assessment.
+    }
+
     const ratings = readAssessment();
 
     const decision = getValue("dec");
@@ -1677,6 +1684,14 @@ document.addEventListener("click", function (event) {
     const id = Number(target.dataset.id);
 
     switch (action) {
+        case "ask-clarification":
+            askClarification(id);
+            break;
+
+        case "answer-clarification":
+            answerClarification(id);
+            break;
+
         case "signin":
             signIn();
             break;
