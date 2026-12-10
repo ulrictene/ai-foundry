@@ -1,0 +1,6 @@
+{
+  "name": "ai-foundry-prototype",
+  "private": true,
+  "scripts": { "test": "node --test tests/*.test.cjs" },
+  "engines": { "node": ">=18" }
+}
