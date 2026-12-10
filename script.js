@@ -218,34 +218,6 @@ const state = {
     values: {}
 };
 
-function loadData() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (saved) {
-            const parsed = JSON.parse(saved);
-
-            if (parsed && Array.isArray(parsed.requests)) {
-                state.requests = parsed.requests;
-            }
-        }
-    } catch (error) {
-        console.error("Could not load saved data:", error);
-    }
-}
-
-function saveData() {
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-                requests: state.requests
-            })
-        );
-    } catch (error) {
-        console.error("Could not save data:", error);
-    }
-}
 
 
 /* =========================================================
@@ -436,9 +408,10 @@ function errorSummary() {
     `;
 
     Object.entries(state.errors).forEach(([id, message]) => {
+        const targetId = id === "storage" ? "main" : id;
         html += `
             <li>
-                <a href="#${id}" data-focus="${id}">
+                <a href="#${targetId}" data-focus="${targetId}">
                     ${escapeHTML(message)}
                 </a>
             </li>
@@ -1450,9 +1423,17 @@ function submitIdea() {
         dec: null
     };
 
-    state.requests.push(newRequest);
+    // Confirm receipt only after storage accepts the new record.
+    if (!saveData([...state.requests, newRequest])) {
+        state.errors = {
+            storage: "We could not save your request. Your answers are still here. Please try again."
+        };
+        state.values = values;
+        render();
+        return;
+    }
 
-    saveData();
+    state.requests.push(newRequest);
 
     showMessage(
         `We have received your request. Your reference is ${getReference(newRequest)}.`

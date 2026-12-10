@@ -83,4 +83,3 @@ function renderDetailsPage() {
 
     return html;
 }
-
