@@ -1740,13 +1740,14 @@ document.addEventListener("change", function (event) {
     const target = event.target;
 
     // Foundry queue status filter
-    if (target.id === "flt") {
+    if (target.id === "flt" || target.id === "queue-sort") {
         state.values = {
-            filter: target.value
+            ...state.values,
+            [target.id === "flt" ? "filter" : "sort"]: target.value
         };
 
         render();
-        document.getElementById("flt")?.focus();
+        document.getElementById(target.id)?.focus();
         return;
     }
 
