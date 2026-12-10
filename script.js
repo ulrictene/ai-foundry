@@ -263,11 +263,12 @@ function showMessage(message) {
     state.message = message;
 }
 
-function navigate(page, id = null) {
+function navigate(page, id = null, {preserveDraft = true} = {}) {
+    if (preserveDraft && state.page === "submit") saveOpportunityDraft();
     state.page = page;
     state.selectedId = id;
     state.errors = null;
-    state.values = {};
+    state.values = page === "submit" ? readOpportunityDraft() : {};
 
     render();
 
@@ -1377,6 +1378,7 @@ function signIn() {
 }
 
 function signOut() {
+    saveOpportunityDraft();
     state.currentUser = null;
     navigate("login");
 }
@@ -1442,7 +1444,10 @@ function submitIdea() {
         `We have received your request. Your reference is ${getReference(newRequest)}.`
     );
 
-    navigate("detail", newRequest.id);
+    if (!clearOpportunityDraft()) {
+        state.message += " The request is saved, but its old draft could not be cleared from this browser.";
+    }
+    navigate("detail", newRequest.id, {preserveDraft: false});
 }
 
 
@@ -1684,6 +1689,10 @@ document.addEventListener("click", function (event) {
     const id = Number(target.dataset.id);
 
     switch (action) {
+        case "discard-draft":
+            discardOpportunityDraft();
+            break;
+
         case "ask-clarification":
             askClarification(id);
             break;
