@@ -8,6 +8,8 @@ function createApp() {
     const root = path.resolve(__dirname, '..');
     const elements = new Map();
     const saved = new Map();
+    const listeners = new Map();
+    const windowListeners = new Map();
     let failWrites = false;
     function element(selector) {
         if (!elements.has(selector)) elements.set(selector, {
@@ -20,9 +22,14 @@ function createApp() {
         document: {
             querySelector: element,
             getElementById: id => element('#' + id),
-            addEventListener() {}
+            addEventListener(name, callback) {
+                if (!listeners.has(name)) listeners.set(name, []);
+                listeners.get(name).push(callback);
+            }
         },
-        window: { scrollTo() {} },
+        window: { scrollTo() {}, addEventListener(name, callback) {
+            windowListeners.set(name, callback);
+        } },
         localStorage: {
             getItem: key => saved.get(key) ?? null,
             setItem(key, value) {
@@ -39,6 +46,8 @@ function createApp() {
         run: code => vm.runInContext(code, context),
         element,
         saved,
+        dispatch: (name, event) => (listeners.get(name) || []).forEach(fn => fn(event)),
+        dispatchWindow: (name, event) => windowListeners.get(name)?.(event),
         failWrites: value => { failWrites = value; }
     };
 }

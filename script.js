@@ -40,6 +40,7 @@ const CRITERIA = [
 ];
 
 const STATUSES = {
+    needs_information: ["More information needed", "The Foundry has asked a question. Open the request and send your response."],
     submitted: ["Submitted", "We have received your request. A Digital Project Manager will review it."],
     in_review: ["In review", "The Foundry is assessing your request."],
     escalated: ["Escalated to Foundry leadership", "Your request needs a decision from Foundry leadership."],
@@ -218,34 +219,6 @@ const state = {
     values: {}
 };
 
-function loadData() {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (saved) {
-            const parsed = JSON.parse(saved);
-
-            if (parsed && Array.isArray(parsed.requests)) {
-                state.requests = parsed.requests;
-            }
-        }
-    } catch (error) {
-        console.error("Could not load saved data:", error);
-    }
-}
-
-function saveData() {
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-                requests: state.requests
-            })
-        );
-    } catch (error) {
-        console.error("Could not save data:", error);
-    }
-}
 
 
 /* =========================================================
@@ -290,11 +263,12 @@ function showMessage(message) {
     state.message = message;
 }
 
-function navigate(page, id = null) {
+function navigate(page, id = null, {preserveDraft = true} = {}) {
+    if (preserveDraft && state.page === "submit") saveOpportunityDraft();
     state.page = page;
     state.selectedId = id;
     state.errors = null;
-    state.values = {};
+    state.values = page === "submit" ? readOpportunityDraft() : {};
 
     render();
 
@@ -436,9 +410,10 @@ function errorSummary() {
     `;
 
     Object.entries(state.errors).forEach(([id, message]) => {
+        const targetId = id === "storage" ? "main" : id;
         html += `
             <li>
-                <a href="#${id}" data-focus="${id}">
+                <a href="#${targetId}" data-focus="${targetId}">
                     ${escapeHTML(message)}
                 </a>
             </li>
@@ -654,202 +629,12 @@ function renderMyRequestsPage() {
    10. REQUEST DETAILS PAGE
 ========================================================= */
 
-function renderDetailsPage() {
-    const request = getRequest(state.selectedId);
-
-    if (!request || request.by !== state.currentUser.id) {
-        return `
-            <h1>Page not found</h1>
-            <p>This request does not exist or is not yours.</p>
-            <button class="link" data-go="mine">
-                Back to my requests
-            </button>
-        `;
-    }
-
-    let html = `
-        <p>
-            <button class="link" data-go="mine">
-                ← Back to my requests
-            </button>
-        </p>
-
-        <h1>
-            ${escapeHTML(request.title)}
-            <small class="help">${getReference(request)}</small>
-        </h1>
-
-        <section class="panel">
-            <h2>Where your request is now</h2>
-
-            <dl>
-                <dt>Status</dt>
-                <dd>
-                    ${statusHTML(request.status)}
-                    <br>
-                    ${STATUSES[request.status][1]}
-                </dd>
-    `;
-
-    if (request.dec) {
-        html += `
-            <dt>Decision</dt>
-            <dd>${DECISIONS[request.dec.d]}</dd>
-
-            <dt>Reason</dt>
-            <dd>${escapeHTML(request.dec.reason)}</dd>
-
-            <dt>Decision date</dt>
-            <dd>${request.dec.on}</dd>
-        `;
-    }
-
-    html += `
-                <dt>Next step</dt>
-                <dd>${escapeHTML(request.next)}</dd>
-            </dl>
-        </section>
-
-        <section>
-            <h2>What you submitted</h2>
-
-            <dl>
-                <dt>Submitted</dt>
-                <dd>${request.date}</dd>
-
-                <dt>Team affected</dt>
-                <dd>${escapeHTML(request.team)}</dd>
-
-                <dt>How it came about</dt>
-                <dd>${SOURCES[request.src]}</dd>
-
-                <dt>Personal data</dt>
-                <dd>${YES_NO_UNSURE[request.pd]}</dd>
-
-                <dt>Financial data</dt>
-                <dd>${YES_NO_UNSURE[request.fd]}</dd>
-
-                <dt>Description</dt>
-                <dd>${escapeHTML(request.desc)}</dd>
-            </dl>
-        </section>
-    `;
-
-    return html;
-}
 
 
 /* =========================================================
    11. FOUNDRY QUEUE PAGE
 ========================================================= */
 
-function renderQueuePage() {
-    if (!hasRole(QUEUE_ROLES)) {
-        return renderAccessDenied();
-    }
-
-    const filter = state.values.filter || "";
-
-    const requests = state.requests
-        .filter(request => !filter || request.status === filter)
-        .map(request => {
-            const score = calculateScore(request.a);
-
-            return {
-                request,
-                score,
-                priority: score !== null && score >= 70
-            };
-        });
-
-    requests.sort((a, b) =>
-        Number(b.priority) - Number(a.priority) ||
-        (b.score || 0) - (a.score || 0)
-    );
-
-    let html = `
-        <h1>Foundry queue</h1>
-
-        <div>
-            <label for="flt">Filter by status</label>
-
-            <select id="flt" style="width:auto">
-                <option value="">All statuses</option>
-    `;
-
-    Object.entries(STATUSES).forEach(([key, value]) => {
-        html += `
-            <option value="${key}" ${filter === key ? "selected" : ""}>
-                ${value[0]}
-            </option>
-        `;
-    });
-
-    html += `
-            </select>
-        </div>
-
-        <p>
-            Priority review candidates are listed first.
-            The score is a guide; the Digital Project Manager
-            records the decision.
-        </p>
-
-        <div class="tw">
-            <table>
-                <caption class="help">
-                    All requests in the Foundry
-                </caption>
-
-                <thead>
-                    <tr>
-                        <th scope="col">Reference</th>
-                        <th scope="col">Title</th>
-                        <th scope="col">Requester</th>
-                        <th scope="col">Team</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Score out of 100</th>
-                        <th scope="col">Priority</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-    `;
-
-    requests.forEach(({ request, score, priority }) => {
-        html += `
-            <tr>
-                <th scope="row">${getReference(request)}</th>
-
-                <td>
-                    <button
-                        class="link"
-                        data-go="review"
-                        data-id="${request.id}"
-                    >
-                        ${escapeHTML(request.title)}
-                    </button>
-                </td>
-
-                <td>${getUserName(request.by)}</td>
-
-                <td>${escapeHTML(request.team)}</td>
-
-                <td>${statusHTML(request.status)}</td>
-
-                <td>${score === null ? "Not scored" : score}</td>
-
-                <td>
-                    ${priority ? priorityHTML(score) : "–"}
-                </td>
-            </tr>
-        `;
-    });
-
-    html += "</tbody></table></div>";
-
-    return html;
-}
 
 
 /* =========================================================
@@ -1037,9 +822,9 @@ function renderReviewPage() {
         saveData();
     }
 
-    const canDecide =
-        isManager ||
-        (isLeader && request.status === "escalated");
+    const canDecide = request.status !== "needs_information" && (
+        isManager || (isLeader && request.status === "escalated")
+    );
 
     const canAdvise =
         isManager ||
@@ -1064,6 +849,8 @@ function renderReviewPage() {
         </h1>
 
         <p>Status: ${statusHTML(request.status)}</p>
+        ${state.errors?.clarification ? errorSummary() : ""}
+        ${renderClarifications(request, false)}
     `;
 
     if (similar.length) {
@@ -1167,7 +954,7 @@ function renderReviewPage() {
     `;
 
     if (canDecide) {
-        html += errorSummary();
+        if (!state.errors?.clarification) html += errorSummary();
 
         CRITERIA.forEach(criterion => {
             const current =
@@ -1591,6 +1378,7 @@ function signIn() {
 }
 
 function signOut() {
+    saveOpportunityDraft();
     state.currentUser = null;
     navigate("login");
 }
@@ -1640,15 +1428,26 @@ function submitIdea() {
         dec: null
     };
 
-    state.requests.push(newRequest);
+    // Confirm receipt only after storage accepts the new record.
+    if (!saveData([...state.requests, newRequest])) {
+        state.errors = {
+            storage: "We could not save your request. Your answers are still here. Please try again."
+        };
+        state.values = values;
+        render();
+        return;
+    }
 
-    saveData();
+    state.requests.push(newRequest);
 
     showMessage(
         `We have received your request. Your reference is ${getReference(newRequest)}.`
     );
 
-    navigate("detail", newRequest.id);
+    if (!clearOpportunityDraft()) {
+        state.message += " The request is saved, but its old draft could not be cleared from this browser.";
+    }
+    navigate("detail", newRequest.id, {preserveDraft: false});
 }
 
 
@@ -1679,6 +1478,10 @@ function saveAssessment(id, recordDecision) {
     const request = getRequest(id);
 
     if (!request) return;
+
+    if (request.status === "needs_information") {
+        return; // Await the requester's answer before resuming assessment.
+    }
 
     const ratings = readAssessment();
 
@@ -1886,6 +1689,18 @@ document.addEventListener("click", function (event) {
     const id = Number(target.dataset.id);
 
     switch (action) {
+        case "discard-draft":
+            discardOpportunityDraft();
+            break;
+
+        case "ask-clarification":
+            askClarification(id);
+            break;
+
+        case "answer-clarification":
+            answerClarification(id);
+            break;
+
         case "signin":
             signIn();
             break;
@@ -1925,12 +1740,14 @@ document.addEventListener("change", function (event) {
     const target = event.target;
 
     // Foundry queue status filter
-    if (target.id === "flt") {
+    if (target.id === "flt" || target.id === "queue-sort") {
         state.values = {
-            filter: target.value
+            ...state.values,
+            [target.id === "flt" ? "filter" : "sort"]: target.value
         };
 
         render();
+        document.getElementById(target.id)?.focus();
         return;
     }
 

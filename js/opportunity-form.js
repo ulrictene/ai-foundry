@@ -12,6 +12,7 @@ function renderSubmitPage() {
             that could be improved.
         </p>
 
+        <p id="draft-status" role="status">${escapeHTML(draftStatusText())}</p>
         ${errorSummary()}
 
         ${field(
@@ -74,7 +75,10 @@ function renderSubmitPage() {
             </button>
 
             <button class="link" data-go="mine">
-                Cancel
+                Save draft and leave
+            </button>
+            <button class="link" data-act="discard-draft">
+                Discard draft
             </button>
         </p>
     `;
