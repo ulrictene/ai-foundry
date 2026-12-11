@@ -25,6 +25,9 @@ function renderDetailsPage() {
             <small class="help">${getReference(request)}</small>
         </h1>
 
+        ${state.errors?.clarification ? errorSummary() : ""}
+        ${renderClarifications(request, true)}
+
         <section class="panel">
             <h2>Where your request is now</h2>
 

@@ -553,3 +553,9 @@ thead th {
     }
 
 }
+
+/* Preserve paragraph breaks in requester/reviewer exchanges. */
+.preserve-lines {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
